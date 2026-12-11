@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibe Learning · Interactive Demo</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#16845d;--amber:#a66b12;--soft:#eff6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:22px 15px}.logo{font-size:19px;font-weight:800}.tag{display:inline-block;background:#eaf2ff;color:var(--blue);padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700}.nav{margin-top:22px}.nav a{display:block;text-decoration:none;color:#475569;padding:9px 10px;border-radius:9px;margin:3px 0}.nav a.active,.nav a:hover{background:#eff6ff;color:var(--blue)}
+main{max-width:1040px;width:100%;margin:auto;padding:30px clamp(15px,4vw,46px)}.eyebrow{font-size:11px;letter-spacing:.12em;font-weight:800;color:var(--blue)}h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:7px 0}h2{font-size:19px;margin:0 0 9px}h3{font-size:15px;margin:17px 0 8px}.muted{color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 8px 25px rgba(15,23,42,.045)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile,.state{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfdff}.tile strong{display:block;margin-bottom:4px}.callout{background:#eff6ff;color:#1e40af;border-radius:10px;padding:12px 14px;margin-top:13px}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:13px 0}.step{border:1px solid var(--line);border-radius:8px;padding:7px 2px;text-align:center;color:var(--muted);font-size:12px}.step.current{background:#eff6ff;border-color:#93c5fd;color:var(--blue);font-weight:700}.step.done{background:#ecfdf5;border-color:#86efac;color:#047857}.toolbar,.tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.btn,.tab{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;border-radius:9px;font-weight:600;cursor:pointer}.btn.primary,.tab.active{background:var(--blue);color:white;border-color:var(--blue)}.btn:disabled{opacity:.4;cursor:not-allowed}.code{white-space:pre;overflow:auto;background:#111827;color:#e5edf8;border-radius:11px;padding:15px;font:13px/1.7 ui-monospace,Consolas,monospace}.field{display:grid;grid-template-columns:135px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.field code{font-weight:700;color:var(--blue)}.tree button{display:block;width:100%;text-align:left;margin:7px 0}.footer{font-size:12px;color:var(--muted);padding:18px 0}
+@media(max-width:740px){.layout{display:block}.sidebar{position:relative;height:auto;padding:12px;border:0;border-bottom:1px solid var(--line)}.nav{display:flex;overflow:auto;margin-top:8px}.nav a{white-space:nowrap}.grid{grid-template-columns:1fr}.card{padding:15px}.field{grid-template-columns:105px 1fr}.step{font-size:10px;padding:6px 1px}}
+@media print{.sidebar,.toolbar,.btn{display:none!important}.layout{display:block}main{max-width:none;padding:0}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar"><div class="logo">Vibe Learning</div><span class="tag">CODEX SKILL DEMO</span><div class="muted" style="font-size:12px;margin-top:5px">可视化交互学习示范</div>
+<nav class="nav"><a class="active" href="#model">认知模型</a><a href="#walkthrough">动态演示</a><a href="#code">代码解析</a><a href="#command">命令解析</a><a href="#branches">知识分支</a><a href="#recall">复述学习</a></nav></aside>
+<main>
+<header id="model"><div class="eyebrow">INTERACTIVE LEARNING</div><h1>LangGraph · State 状态管理</h1><p class="muted">先建立整体认知，再观察状态如何随着节点执行而更新。</p></header>
+<section class="card"><h2>01 · 核心认知模型</h2><p class="muted">State 保存共享数据，Node 执行处理逻辑，Edge 决定节点之间的执行路径。</p>
+<div class="grid"><div class="tile"><strong style="color:#2563eb">State</strong>共享状态 / 数据结构</div><div class="tile"><strong style="color:#16845d">Node</strong>处理逻辑 / 函数</div><div class="tile"><strong style="color:#a66b12">Edge</strong>执行路径 / 连接</div></div>
+<div class="callout">理解口诀：State 装数据，Node 做处理，Edge 定路线。</div></section>
+
+<section class="card" id="walkthrough"><h2>02 · 动态状态流转</h2><p class="muted">模拟一个简化问答流程。点击下一步，观察 State 字段的变化。</p>
+<div class="steps" id="steps"></div>
+<div class="toolbar"><button class="btn" id="prev">上一步</button><button class="btn primary" id="next">下一步</button><button class="btn" id="reset">重置</button><span class="muted" id="counter"></span></div>
+<div class="grid"><div class="state"><div class="muted">question</div><b id="question"></b></div><div class="state"><div class="muted">context</div><b id="context"></b></div><div class="state"><div class="muted">answer</div><b id="answer"></b></div></div>
+<h3 id="stage"></h3><p class="muted" id="description"></p><div class="state"><div class="muted">本步骤的状态更新</div><code id="update"></code></div></section>
+
+<section class="card" id="code"><h2>03 · 代码整体作用与关键字段</h2><p class="muted">切换代码片段，查看整体作用及重要字段。</p>
+<div class="tabs"><button class="tab active" data-tab="schema">State 定义</button><button class="tab" data-tab="node">Node 节点</button><button class="tab" data-tab="graph">图构建与运行</button></div>
+<pre class="code" id="snippet"></pre><div class="toolbar"><button class="btn" id="copy">复制代码</button></div>
+<h3>整体作用</h3><p id="purpose"></p><h3>关键字段解析</h3><div id="fields"></div>
+</section>
+
+<section class="card" id="command"><h2>04 · 命令行整体作用与输出字段</h2><div class="callout"><b>整体作用：</b><code>free -h</code> 查看 Linux 内存和 Swap 使用概况，以易读单位显示。</div>
+<pre class="code">$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:             15Gi        9Gi        1Gi       300Mi        5Gi         5Gi
+Swap:             2Gi        0Gi        2Gi</pre>
+<h3>参数解析</h3><div class="field"><code>free</code><span>显示内存使用统计。</span></div><div class="field"><code>-h</code><span>使用易读容量单位，例如 Ki、Mi、Gi。</span></div>
+<h3>输出字段解析</h3><div class="field"><code>total</code><span>总内存容量。</span></div><div class="field"><code>used</code><span>已使用容量，具体计算口径可能随 procps 版本变化。</span></div><div class="field"><code>free</code><span>完全空闲的内存。</span></div><div class="field"><code>buff/cache</code><span>缓冲区与缓存，其中一部分可回收。</span></div><div class="field"><code>available</code><span>内核估算可供新应用使用的内存，不等于简单的 free + buff/cache。</span></div>
+<p class="muted">以上数值为示例输出，仅用于字段说明，不代表真实机器执行结果。</p></section>
+
+<section class="card" id="branches"><h2>05 · 树状知识分支</h2><p class="muted">选择一个分支，进入下一层知识学习。</p><div class="tree">
+<button class="btn" data-topic="TypedDict、dataclass、Pydantic 的 State 定义方式">State Schema · 状态结构定义</button>
+<button class="btn" data-topic="LangGraph Reducer 的状态合并机制">Reducer · 状态合并</button>
+<button class="btn" data-topic="LangGraph MessagesState 的消息管理">MessagesState · 消息管理</button>
+<button class="btn" data-topic="LangGraph Checkpoint 的状态持久化与恢复">Checkpoint · 状态持久化</button>
+<button class="btn" data-topic="LangGraph 并行节点的状态更新与冲突">并行更新 · 状态冲突</button></div></section>
+
+<section class="card" id="recall"><h2>06 · 复述学习</h2><p class="muted">用自己的话解释：State、Node、Edge 分别负责什么？</p><textarea id="recap" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit" placeholder="我的理解是……"></textarea><div class="toolbar"><button class="btn primary" id="copyRecap">复制复述内容</button></div></section>
+<div class="footer">Vibe Learning for Codex · 单文件离线 HTML 示例。流程演示为教学模拟，不代表实际运行 LangGraph。</div>
+</main></div>
+<script>
+const stages=[
+{name:"初始化 State",desc:"接收用户问题，建立初始状态。",q:"什么是 RAG？",c:"（空）",a:"（空）",u:'初始输入：question = "什么是 RAG？"'},
+{name:"分析问题 Node",desc:"分析节点读取问题并规范化问题文本。",q:"RAG 的定义",c:"（空）",a:"（空）",u:'{"question": "RAG 的定义"}'},
+{name:"检索知识 Node",desc:"检索节点读取问题，并将检索结果写入 context。",q:"RAG 的定义",c:"RAG 是检索增强生成技术。",a:"（空）",u:'{"context": "RAG 是检索增强生成技术。"}'},
+{name:"生成答案 Node",desc:"生成节点读取问题和上下文，写入 answer。",q:"RAG 的定义",c:"RAG 是检索增强生成技术。",a:"RAG 通过检索外部知识辅助模型生成答案。",u:'{"answer": "RAG 通过检索外部知识辅助模型生成答案。"}'},
+{name:"END · 执行结束",desc:"工作流结束，返回最终 State。",q:"RAG 的定义",c:"RAG 是检索增强生成技术。",a:"RAG 通过检索外部知识辅助模型生成答案。",u:"无新增字段更新"}];
+let index=0;
+function renderStep(){const s=stages[index];document.getElementById("steps").innerHTML=stages.map((x,i)=>`<div class="step ${i<index?"done":i===index?"current":""}">${i+1}. ${["开始","分析","检索","生成","结束"][i]}</div>`).join("");for(const [id,val] of [["question",s.q],["context",s.c],["answer",s.a],["stage",s.name],["description",s.desc],["update",s.u]])document.getElementById(id).textContent=val;document.getElementById("counter").textContent=`步骤 ${index+1} / ${stages.length}`;document.getElementById("prev").disabled=index===0;document.getElementById("next").disabled=index===stages.length-1}
+document.getElementById("prev").onclick=()=>{index=Math.max(0,index-1);renderStep()};document.getElementById("next").onclick=()=>{index=Math.min(stages.length-1,index+1);renderStep()};document.getElementById("reset").onclick=()=>{index=0;renderStep()};renderStep();
+const snippets={
+schema:{code:`from typing import TypedDict\n\nclass State(TypedDict):\n    question: str\n    context: str\n    answer: str`,purpose:"声明图运行期间共享的数据结构，以及三个字段的类型。",fields:[["TypedDict","用于定义字典结构的类型提示，本身不负责运行时数据校验。"],["question: str","保存用户问题。"],["context: str","保存检索得到的上下文。"],["answer: str","保存生成的答案。"]]},
+node:{code:`def analyze(state: State):\n    return {"question": "RAG 的定义"}\n\ndef retrieve(state: State):\n    return {"context": "RAG 是检索增强生成技术。"}\n\ndef generate(state: State):\n    return {"answer": "RAG 通过检索外部知识辅助模型生成答案。"}`,purpose:"定义三个节点函数。每个节点读取当前 State，并返回本次要更新的字段。",fields:[["state","当前节点接收到的状态。"],["return","返回本次状态更新内容。"],["analyze","更新 question。"],["retrieve","更新 context。"],["generate","更新 answer。"]]},
+graph:{code:`builder = StateGraph(State)\nbuilder.add_node("analyze", analyze)\nbuilder.add_node("retrieve", retrieve)\nbuilder.add_node("generate", generate)\nbuilder.add_edge(START, "analyze")\nbuilder.add_edge("analyze", "retrieve")\nbuilder.add_edge("retrieve", "generate")\nbuilder.add_edge("generate", END)\ngraph = builder.compile()\nresult = graph.invoke({\n    "question": "什么是 RAG？",\n    "context": "",\n    "answer": ""\n})`,purpose:"创建图构建器、注册节点、定义执行路径、编译图并传入初始状态运行。",fields:[["StateGraph(State)","根据 State Schema 创建状态图构建器。"],["add_node()","注册节点名称和对应函数。"],["add_edge()","定义节点之间的执行关系。"],["compile()","编译为可执行图。"],["invoke()","传入初始状态并运行图。"],["result","接收最终状态。"]]}
+};
+let selected="schema";
+function renderCode(){const d=snippets[selected];document.getElementById("snippet").textContent=d.code;document.getElementById("purpose").textContent=d.purpose;document.getElementById("fields").innerHTML=d.fields.map(([k,v])=>`<div class="field"><code>${k}</code><span>${v}</span></div>`).join("");document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===selected))}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{selected=b.dataset.tab;renderCode()});renderCode();
+document.getElementById("copy").onclick=async()=>{await navigator.clipboard.writeText(snippets[selected].code);document.getElementById("copy").textContent="已复制"};
+document.getElementById("copyRecap").onclick=async()=>{const value=document.getElementById("recap").value;if(value)await navigator.clipboard.writeText(value)};
+document.querySelectorAll("[data-topic]").forEach(b=>b.onclick=()=>alert("学习分支："+b.dataset.topic+"\n\n在 Codex 中输入：$vibe-learning "+b.dataset.topic));
+document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll(".nav a").forEach(x=>x.classList.remove("active"));a.classList.add("active")}));
+</script></body></html>

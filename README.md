@@ -119,34 +119,6 @@ The demonstration includes:
 
 The LangGraph walkthrough is a teaching simulation, not a live execution of a LangGraph application.
 
-## Publish updates to GitHub
-
-For a GitHub repository created with SHA-256, clone the remote repository first. Git automatically uses the repository's hash format when cloning.
-
-```powershell
-cd E:\agent\codex
-git clone https://github.com/gitlabcli/vibe-learning-codex.git
-cd .\vibe-learning-codex
-```
-
-Copy the project files into the cloned directory, then review and push:
-
-```powershell
-git status
-git add .
-git commit -m "Initial release: Vibe Learning for Codex"
-git push
-```
-
-For later updates:
-
-```powershell
-git add .
-git commit -m "Update Vibe Learning"
-git push
-```
-
-Do not add personal learning records, credentials, access tokens, private keys, or machine-specific temporary files to this repository.
 
 ## License
 

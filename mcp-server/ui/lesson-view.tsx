@@ -5,6 +5,29 @@ import { Walkthrough, LessonReference } from "./walkthrough";
 
 type LessonViewProps = { lesson: Lesson; connected: boolean; app: App };
 
+function SequenceDiagram({ sequence }: { sequence: Lesson["sequences"][number] }) {
+  const { title, left, right, messages } = sequence;
+  return (
+    <figure className="sequence">
+      <figcaption>{title}</figcaption>
+      <div className="participants">
+        <strong>{left}</strong>
+        <strong>{right}</strong>
+      </div>
+      <ol className="lifelines">
+        {messages.map(({ from, label }, index) => (
+          <li key={index} data-from={from}>
+            <span className="sr-only">
+              {from === "left" ? `${left} → ${right}` : `${right} → ${left}`}，
+            </span>
+            {label}
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
 function ParameterLab({ lab }: { lab: NonNullable<Lesson["parameterLab"]> }) {
   const [parameter, setParameter] = useState(lab.initial);
 
@@ -144,8 +167,8 @@ export function LessonView({ lesson, connected, app }: LessonViewProps) {
         {!connected && <span className="preview-label">本地预览</span>}
       </header>
 
-      <section className="panel">
-        <h2>知识模型</h2>
+      <section className="panel overview">
+        <h2>核心概念</h2>
         <p className="summary">{lesson.summary}</p>
         <ul className="concept-map">
           {lesson.concepts.map((concept, index) => (
@@ -157,6 +180,17 @@ export function LessonView({ lesson, connected, app }: LessonViewProps) {
           ))}
         </ul>
       </section>
+
+      {lesson.sequences.length > 0 && (
+        <section className="panel">
+          <h2>交互时序</h2>
+          <div className="sequence-grid">
+            {lesson.sequences.map((sequence, index) => (
+              <SequenceDiagram key={index} sequence={sequence} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {(lesson.code || lesson.flow.length > 0) && (
         <Walkthrough

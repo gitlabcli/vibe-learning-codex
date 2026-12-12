@@ -59,26 +59,42 @@ function SourceCode({ code, activeLine, onCopy }: {
   useLayoutEffect(() => {
     const box = scrollBox.current;
     if (!box || activeLine === undefined) return;
-    const row = box.querySelector<HTMLElement>(".code-line.current");
+    const row = box.querySelector<HTMLElement>('.code-line[aria-current="step"]');
     if (!row) return;
-    const top = row.offsetTop;
-    const bottom = top + row.offsetHeight;
-    if (top < box.scrollTop) box.scrollTop = top;
-    else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
+
+    // A single source line can span several display rows after the host resizes.
+    function revealLine(container: HTMLElement, line: HTMLElement) {
+      const top = line.offsetTop;
+      const bottom = top + line.offsetHeight;
+      if (top < container.scrollTop || line.offsetHeight >= container.clientHeight) {
+        container.scrollTop = top;
+      } else if (bottom > container.scrollTop + container.clientHeight) {
+        container.scrollTop = bottom - container.clientHeight;
+      }
+    }
+
+    revealLine(box, row);
+    const observer = new ResizeObserver(() => revealLine(box, row));
+    observer.observe(box);
+    return () => observer.disconnect();
   }, [activeLine, lines]);
 
   return (
     <div className="source-pane">
       <div className="reader-header">
-        <h3>代码 <small>{code.language}</small></h3>
+        <h3>源代码 <small>{code.language}</small></h3>
         <button className="button copy-button" type="button" onClick={onCopy}>复制代码</button>
       </div>
       <pre className="source-code scroll-region" ref={scrollBox} aria-label="源代码" tabIndex={0}>
-        <code>
+        <code style={{ "--line-digits": `${String(lines.length).length}ch` } as CSSProperties}>
           {lines.map((line, index) => (
-            <span className={activeLine === index + 1 ? "code-line current" : "code-line"} key={index} aria-current={activeLine === index + 1 ? "step" : undefined}>
+            <span
+              className="code-line"
+              key={index}
+              aria-current={activeLine === index + 1 ? "step" : undefined}
+            >
               <span className="line-number" aria-hidden="true">{index + 1}</span>
-              <span>{line}</span>
+              <span className="line-body">{line}</span>
             </span>
           ))}
         </code>
@@ -113,7 +129,10 @@ export function Walkthrough({ code, steps, onStepChange, onCopy }: {
 
   return (
     <section className="panel walkthrough">
-      <h2>{step ? "执行演示" : "代码示例"}</h2>
+      <div className="section-heading">
+        <h2>{step ? "执行演示" : "代码示例"}</h2>
+        {step && <span className="trace-note">教学模拟</span>}
+      </div>
       {code?.purpose && <p className="muted">{code.purpose}</p>}
       <div className={code && step ? "workspace dual-pane" : "workspace"}>
         {code && <SourceCode code={code} activeLine={step?.codeLine} onCopy={onCopy} />}
@@ -135,8 +154,13 @@ export function Walkthrough({ code, steps, onStepChange, onCopy }: {
             </div>
             <div className="state-body scroll-region" ref={stateBody} aria-label="当前步骤详情" tabIndex={0}>
               <div className="state-title" role="status">
+                {(step.phase || (code && step.codeLine)) && (
+                  <div className="state-meta">
+                    {step.phase && <span className="phase">{phaseLabels[step.phase]}</span>}
+                    {code && step.codeLine && <span>第 {step.codeLine} 行</span>}
+                  </div>
+                )}
                 <h4>{step.title}</h4>
-                {step.phase && <span className="phase">{phaseLabels[step.phase]}</span>}
               </div>
               <p className="muted">{step.detail}</p>
               {variables.length > 0 && (
@@ -164,14 +188,11 @@ export function Walkthrough({ code, steps, onStepChange, onCopy }: {
       </div>
 
       {step && (
-        <>
-          <div className="step-controls" role="group" aria-label="执行控制">
-            <button className="button" type="button" onClick={() => goTo(stepIndex - 1)} disabled={stepIndex === 0}>上一步</button>
-            <button className="button" type="button" onClick={() => goTo(0)}>重置</button>
-            <button className="button primary" type="button" onClick={() => goTo(stepIndex + 1)} disabled={stepIndex === steps.length - 1}>下一步</button>
-          </div>
-          <p className="trace-note muted">逐步状态为教学模拟。</p>
-        </>
+        <div className="step-controls" role="group" aria-label="执行控制">
+          <button className="button" type="button" onClick={() => goTo(stepIndex - 1)} disabled={stepIndex === 0}>上一步</button>
+          <button className="button reset" type="button" onClick={() => goTo(0)}>重置</button>
+          <button className="button primary" type="button" onClick={() => goTo(stepIndex + 1)} disabled={stepIndex === steps.length - 1}>下一步</button>
+        </div>
       )}
     </section>
   );

@@ -50,7 +50,7 @@ registerAppTool(
   "render_lesson",
   {
     title: "Render Vibe Learning lesson",
-    description: "Render a concise interactive lesson in the conversation. Use after preparing accurate lesson data. Include concept cards, optional source code, ordered execution steps with codeLine and variable snapshots, expected output, optional numeric experiment, branches and short quiz. A stepper represents a teaching trace, not actual execution unless independently run.",
+    description: "Render an interactive lesson with concept cards, optional code, ordered steps with codeLine and variable snapshots, outputs, numeric experiment, branches and quiz. For two-party timelines or protocol comparisons, include sequences with one short diagram per scenario. Each message's from field identifies its sender (left or right). The stepper is a teaching trace unless independently run.",
     inputSchema: z.object({ lesson: lessonSchema }),
     _meta: {
       ui: { resourceUri: UI_URI },
@@ -65,6 +65,12 @@ registerAppTool(
       text: [
         `学习主题：${lesson.title}`,
         `整体作用：${lesson.summary}`,
+        ...lesson.sequences.map(({ title, left, right, messages }) => {
+          const exchange = messages.map(({ from, label }) =>
+            from === "left" ? `${left} → ${right}：${label}` : `${right} → ${left}：${label}`
+          );
+          return [title, ...exchange].join("\n");
+        }),
         lesson.code ? `代码语言：${lesson.code.language}；代码用途：${lesson.code.purpose}` : "",
         lesson.flow.length ? `执行演示：${lesson.flow.length} 个步骤（教学轨迹，除非另行实际运行，不代表真实执行）。` : "",
         lesson.branches.length ? `可继续分支：${lesson.branches.map((item) => item.label).join("、")}` : "",

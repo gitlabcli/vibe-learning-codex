@@ -14,6 +14,16 @@ const flowStepSchema = z.object({
   phase: z.enum(["sync", "queue", "callback", "result", "concept"]).optional(),
 });
 
+const sequenceSchema = z.object({
+  title: z.string().min(1).max(80),
+  left: z.string().min(1).max(32),
+  right: z.string().min(1).max(32),
+  messages: z.array(z.object({
+    from: z.enum(["left", "right"]),
+    label: z.string().min(1).max(120),
+  })).min(1).max(12),
+});
+
 export const lessonSchema = z.object({
   title: z.string().min(1).max(160),
   subtitle: z.string().max(240).optional(),
@@ -24,6 +34,7 @@ export const lessonSchema = z.object({
     role: z.string().min(1).max(300),
     relation: z.string().max(240).optional(),
   })).min(1).max(8),
+  sequences: z.array(sequenceSchema).max(4).default([]),
   code: z.object({
     language: z.string().min(1).max(40),
     source: z.string().max(12000),

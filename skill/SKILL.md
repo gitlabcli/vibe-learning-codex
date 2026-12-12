@@ -23,7 +23,9 @@ Default OFF. Activate only when the user explicitly invokes `$vibe-learning`, sa
 Before calling `render_lesson`, create a payload matching `references/lesson-payload.md`:
 - title, kind, summary;
 - 2–6 concept cards with correct relationships;
+- when teaching two-party interactions, use `lesson.sequences` for the timeline. Give each scenario its own short diagram. For example, show polling, long polling, SSE and WebSocket as four separate sequences in the same lesson. Keep participants consistent across comparisons and use short message labels;
 - when code or CLI is relevant, include copyable source, purpose, key fields and expected output;
+- format code at natural breakpoints for narrow readers and determine line numbers after formatting. The UI wraps long source lines visually;
 - for procedural code, provide ordered flow steps with code line, operation, variable snapshots and output;
 - mark the trace as a teaching simulation unless code was actually executed;
 - include a parameter lab only when changing a parameter produces a meaningful recalculation;
@@ -54,4 +56,5 @@ Read `references/quality-control.md` before complex lessons. Check:
 - controls change real UI state;
 - branch/recall actions send real follow-up messages;
 - layout remains readable on narrow screens;
+- each timeline has clear senders and fits its panel. In Markdown fallback, split tall Mermaid sequences by scenario and keep notes short. Avoid repeating a diagram already rendered inside the app;
 - response is concise and not repetitive.

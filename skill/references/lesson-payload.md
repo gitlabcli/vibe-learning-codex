@@ -8,6 +8,26 @@ The model creates lesson data and passes it to the `render_lesson` MCP tool. The
 - `summary`: one concise mental model.
 - `concepts`: 1–8 concept cards (`name`, `role`, optional `relation`).
 
+## Two-party sequence diagrams
+For a protocol, request/response cycle or other two-party exchange, put up to four diagrams in `sequences`. Each has a title, left and right participant names and 1–12 ordered messages. The value of `from` selects the sender. The receiver is the other participant.
+
+```json
+{
+  "sequences": [{
+    "title": "SSE",
+    "left": "客户端",
+    "right": "服务端",
+    "messages": [
+      { "from": "left", "label": "订阅事件流" },
+      { "from": "right", "label": "推送事件 A" },
+      { "from": "right", "label": "推送事件 B" }
+    ]
+  }]
+}
+```
+
+Use one diagram per scenario, usually 3–6 messages. For multi-party flows, split only at meaningful boundaries that preserve who sends each message.
+
 ## Optional code block
 - `language`, `source`, `purpose`.
 - `fields`: key tokens/parameters and their meaning.

@@ -40,6 +40,7 @@ registerAppResource(
       uri: UI_URI,
       mimeType: RESOURCE_MIME_TYPE,
       text: await loadUi(),
+      _meta: { ui: { permissions: { clipboardWrite: {} } } },
     }],
   }),
 );

@@ -29,6 +29,11 @@ test("trace ends with the expected output sequence", () => {
 test("UI bundle is self-contained after build", async () => {
   const html = await readFile(new URL("../dist/ui/index.html", import.meta.url), "utf8");
   assert.match(html, /<div id="root"><\/div>/);
-  assert.doesNotMatch(html, /https?:\/\//);
+  // Bundled libraries can contain namespace and documentation URLs as strings.
+  assert.doesNotMatch(html, /<script\b[^>]*\bsrc\s*=/i);
+  assert.doesNotMatch(html, /<link\b[^>]*\bhref\s*=/i);
+  for (const [, css] of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    assert.doesNotMatch(css, /@import\b|url\(\s*['"]?(?:https?:)?\/\//i);
+  }
   assert.match(html, /Vibe Learning/);
 });

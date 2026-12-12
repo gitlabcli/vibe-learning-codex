@@ -1,7 +1,27 @@
-# 输出验收
-- 是否直接在对话中回答，未擅自生成文件？
-- 图、代码、执行顺序、状态及输出是否一致？是否标明模拟或实际执行？
-- 是否根据真实宿主能力选择控件？没有伪交互、无效按钮或猜测的 API？
-- 是否说明代码/命令整体作用、重要字段、输出含义、必要风险？
-- 是否有足够直观的认知支持，且没有重复、空泛、过长或过度简化？
-- 分支是否保留上下文？记录是否经授权且与源码隔离？
+# Output and UI acceptance
+
+## Lesson data
+- The model payload passes the MCP lesson schema.
+- Code line references exist in the supplied source.
+- Flow steps reflect the real language/runtime order.
+- Variable snapshots, step outputs and final expected output agree.
+- Expected output is not described as actual execution.
+- Parameter experiments use only supported operations and explain their scope.
+
+## UI behavior
+- `render_lesson` returns structured lesson data and the linked UI resource.
+- Previous/next/reset update the active step and all dependent panels.
+- Code highlighting follows the active step's codeLine.
+- Parameter input recalculates the displayed result.
+- Quiz choices show correct/incorrect feedback and explanation.
+- Branch and recall actions send a user message through the MCP Apps bridge.
+- Progress saving calls the server tool and only occurs with user intent.
+- No remote scripts, external fonts, CDN, `eval`, or arbitrary code execution.
+- Mobile layout has no forced horizontal page overflow.
+
+## Host acceptance
+- Codex Desktop lists `vibe_learning` in Settings → MCP servers.
+- `render_lesson` appears among available tools.
+- Invoking `$vibe-learning` causes the model to call `render_lesson`.
+- The inline MCP App appears in the conversation.
+- If the host does not render the app, the fallback remains useful and clearly labeled.

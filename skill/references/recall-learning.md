@@ -1,2 +1,3 @@
-# 复述与理解验证
-按需选择预测输出、下一步判断或自主复述。依据概念之间的关系和因果逻辑检查回答，而非仅识别术语。指出正确部分、具体误解、最短纠正示例；必要时追问一次。已讲解、已练习、已掌握、待验证分别记录。简单问题不强制出题。
+# Recall and understanding checks
+
+Use a short prediction, choice question or free-form explanation when it helps. The quiz component gives immediate feedback from the lesson's authored answer and explanation. For free-form recall, send the learner's text to Codex so the model can diagnose causal misunderstandings. Do not treat keyword overlap as mastery. Track explained, practiced, mastered and review separately. Do not force quizzes on simple questions.

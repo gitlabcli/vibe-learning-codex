@@ -1,25 +1,82 @@
-# Vibe Learning for Codex
+# Vibe Learning for Codex Desktop
 
-面向 Codex 对话的轻量级可视化学习 Skill：图文结合、代码执行演示、命令解析、知识分支和按需复述纠错。
+面向 Codex 桌面版的交互式学习 Skill + MCP Apps UI。项目目录固定为 `vibe-learning-codex`。
 
-## 核心特性
-- 对话优先，按知识类型与复杂度选择认知图、对比、执行轨迹或参数实验。
-- 支持宿主实际提供的交互能力；不支持时采用静态图文与对话式步进。
-- 代码和命令整体作用、关键字段、执行顺序、输出解析。
-- 默认关闭，显式调用；不默认生成 HTML 或其他文件。
+## 能力
 
-## 安装（Windows）
-在项目目录打开 PowerShell：
+- 对话优先：普通学习内容仍在当前对话中完成，不默认导出 HTML。
+- MCP Apps 内嵌 UI：概念卡片、代码行高亮、逐步执行轨迹、变量快照、参数实验、分支追问、理解检查。
+- MCP Server：提供 `render_lesson`、`save_learning_progress`、`get_learning_progress`。
+- 本地学习数据与 Git 源码分离，默认位于 `E:\agent\codex\vibe-learning`。
+- UI 不执行任意代码；执行轨迹是教学模拟，除非另行真实运行并明确标注。
+
+## 环境要求
+
+- Windows 10/11
+- Node.js 22.12 或更高版本
+- npm
+- Codex Desktop，且其 MCP Apps UI 渲染能力可用
+
+## 安装 / 更新
+
+在项目根目录 PowerShell 执行：
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
-重启 Codex，在对话中输入：
-```text
-$vibe-learning 深入理解 Python 列表推导式与 for 循环的关系
-```
-其他示例：`$vibe-learning 解释 free -h`、`$vibe-learning 讲解 LangGraph State`。
 
-Skill 不会为 Codex 添加客户端未支持的原生 UI 控件。交互能力取决于宿主。
+安装脚本会：
+1. 安装 npm 依赖并构建 React UI 与 MCP Server。
+2. 无备份地覆盖 `C:\Users\<当前用户>\.agents\skills\vibe-learning`。
+3. 保留 `E:\agent\codex\vibe-learning` 中已有学习数据。
+4. 在 `%USERPROFILE%\.codex\config.toml` 注册本地 stdio MCP Server `vibe_learning`。
+
+安装完成后完全退出并重新打开 Codex Desktop。进入 Settings → MCP servers，确认 `vibe_learning` 已启用。
+
+## 使用
+
+```text
+$vibe-learning 深入理解 Node.js 事件循环
+$vibe-learning 深入理解 Python 列表推导式与 for 循环的关系
+$vibe-learning 讲解 Linux free -h
+```
+
+中等或复杂主题会调用 `render_lesson`，由 MCP Apps 资源呈现交互界面。简单问题可直接简短回答。
+
+## 本地 UI 开发预览
+
+```powershell
+cd .\mcp-server
+npm run dev:ui
+```
+
+该预览仅用于 UI 开发，不是正常学习流程。MCP App 生产资源由 `npm run build` 生成在 `mcp-server\dist\ui\index.html`，并由 MCP Server 作为 `ui://vibe-learning/lesson.html` 提供。
+
+## 测试
+
+```powershell
+cd .\mcp-server
+npm run build
+npm test
+```
+
+测试覆盖 lesson schema、代码行引用、执行轨迹与预期输出一致性、单文件 UI 打包。
+
+## 目录
+
+```text
+vibe-learning-codex/
+├── skill/                 # Codex Skill 与教学规范
+├── mcp-server/
+│   ├── src/                # MCP Server、数据 Schema、学习记录存储
+│   ├── ui/                 # React + TypeScript MCP Apps UI
+│   ├── tests/              # MCP lesson payload 测试
+│   └── dist/               # 构建产物（不提交）
+├── tests/                  # 项目验收标准
+├── install.ps1             # 无备份安装与 MCP 配置
+└── README.md
+```
 
 ## License
+
 MIT — [LICENSE](LICENSE)

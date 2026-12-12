@@ -1,36 +1,57 @@
 ---
 name: vibe-learning
 description: >-
-  Explicitly requested visual learning in Codex conversations: $vibe-learning, vibe learning, vibe leaning, or 开启 Vibe Learning. Explain concepts, code, CLI and architecture using concise diagrams and meaningful interactive walkthroughs when the host supports them. Never use for ordinary development tasks without explicit activation.
+  Explicitly activated visual and interactive learning for Codex Desktop. Trigger with
+  $vibe-learning <topic>, vibe learning, or 开启 Vibe Learning. Build concise lessons
+  with concept cards, code/CLI execution traces, variable snapshots, parameter labs,
+  branches and recall. Use the Vibe Learning MCP renderer when available. Do not
+  activate for ordinary development or transactional requests.
 ---
 # Vibe Learning
 
 ## Activation
-Default OFF. Explicit invocation activates this lesson and its clearly related follow-up branches; unrelated tasks and explicit exit return to normal. Prefer `$vibe-learning <topic>` to ensure the host loads this skill. Match explicit natural-language activation case-insensitively if the skill is available; do not treat incidental mentions as activation.
+Default OFF. Activate only when the user explicitly invokes `$vibe-learning`, says `vibe learning` / `vibe leaning`, or asks to enable Vibe Learning. Continue the same learning thread for clearly related follow-ups; unrelated tasks return to normal mode.
 
-## Output contract (highest priority within this skill)
-- Deliver the lesson directly in the current conversation. Do not generate HTML, open a browser, start a server, create files, or save a record unless explicitly requested or an established learning workflow requires saving.
-- Use only documented, actually available host rendering capabilities. Never emit invented UI tags, fake buttons, raw widget payloads, or imply that Markdown executes JavaScript. A Skill cannot add native controls to Codex.
-- Select native interactive controls if the host exposes a supported interface; otherwise use compact, genuinely meaningful static visuals and conversational stepping. Do not call an external artifact a native interaction.
-- Answer in the user's language. Start with the core mental model. Prefer one useful visual plus a concise explanation over an essay or multiple redundant diagrams.
-- For simple questions use 1–2 compact sections; medium questions normally 2–4; complex lessons 3–6, expanding only if needed. No mandatory quiz, recap, heading count, or card count. User-requested depth takes precedence.
+## Required delivery behavior
+1. Teach in the current Codex conversation. Do not create a standalone HTML file, browser page, or export unless explicitly requested.
+2. For medium/complex topics, code, CLI, algorithms, and architecture, prepare a structured lesson and call the MCP tool `render_lesson` when it is available. The MCP tool returns the Vibe Learning inline UI resource. Do not merely describe the UI in Markdown.
+3. If `render_lesson` is unavailable or the host does not render the MCP App, provide a compact, honest Markdown fallback: one clear diagram, one code/command example, ordered trace, variable/output explanation, and conversational next/previous/reset. Never claim a fallback is an interactive widget.
+4. For simple definitions or one-line questions, answer directly and briefly; do not force a full lesson widget.
+5. Keep one coherent lesson unit. Avoid repeating the same point in prose, tables, and summaries.
 
-## Workflow
-1. Classify topic (concept, comparison, code, CLI, architecture, algorithm, data, review) and choose the smallest useful teaching components. Read `references/learning-workflow.md` and relevant references, not all files mechanically.
-2. Establish a mental model with a diagram, compact table or supported native card. For physical or logical flows show real relations and direction, not decorative tiles.
-3. Give one coherent example; keep code, flow, state, output and explanations consistent. For meaningful state changes use an execution trace or supported interactive stepper, not a generic three-stage diagram that misstates actual execution.
-4. Explain key fields and output. Distinguish actual execution, expected output and teaching simulation. When useful, end with one or two targeted branch choices or a prediction/recall question.
-5. Check `references/quality-control.md` before responding. Apply these rules to new topics by reasoning from mechanisms, not copying sample subject matter.
+## Lesson construction
+Before calling `render_lesson`, create a payload matching `references/lesson-payload.md`:
+- title, kind, summary;
+- 2–6 concept cards with correct relationships;
+- when code or CLI is relevant, include copyable source, purpose, key fields and expected output;
+- for procedural code, provide ordered flow steps with code line, operation, variable snapshots and output;
+- mark the trace as a teaching simulation unless code was actually executed;
+- include a parameter lab only when changing a parameter produces a meaningful recalculation;
+- include 1–3 relevant learning branches;
+- add a short quiz only when it materially helps verify understanding.
 
-## Rendering and interaction
-Read `references/native-interaction.md`, `references/visual-interaction.md` and `references/dynamic-demonstration.md` for visual or dynamic lessons. Prefer host-native cards, charts, diagrams and controls only if actually supported. Otherwise use Markdown tables, compact aligned text diagrams, and numbered state snapshots. Use no Mermaid unless explicitly requested. For dynamic concepts, offer a real conversational continuation (`下一步`, `上一步`, `重置`) when native controls are absent, maintaining current input and step in context. Label it conversational stepping, not an interactive widget. Do not withhold the overall answer just to force steps.
+The renderer is a presentation layer. The model remains responsible for technical correctness, choosing accurate examples, and preparing the execution trace. Never let the UI imply that simulated code was run.
 
 ## Code and CLI
-Read `references/code-cli-analysis.md`. Include overall purpose, copyable code/command, significant execution order, essential variables/arguments, actual or expected output and output fields. Keep all parts together; explain behavior-changing syntax rather than every token. For operational commands include execution context, risk, units, normal/abnormal judgement and safe checks as needed. Never fabricate execution, reveal secrets or perform destructive/service-impacting operations without authorization. Prefer official sources for version-sensitive claims.
+For code, explain overall purpose, significant lines, actual execution order, variables/data structures, output and practical use. Do not explain every punctuation mark. For CLI, include command purpose, safe execution context, key parameters, important output fields/units, and normal/abnormal interpretation. Do not execute arbitrary user code through the renderer. Actual execution must use an explicitly available, safe execution environment and be labeled as actual.
 
-## Branches, recall and storage
-Read `references/branch-learning.md` or `references/recall-learning.md` when appropriate. Preserve parent topic, selected branch and prior understanding; return to the main topic without repeating the lesson. Distinguish explained, practiced and verified mastery. Do not force testing for simple queries.
-For explicitly requested persistence read `references/knowledge-storage.md` and `config/storage.json` (installed config is authoritative). Default local data directory is `E:\agent\codex\vibe-learning`; keep outside Git. Check existing records before writes and report unavailable paths instead of silently switching. Never save unrelated data or credentials.
+## Interaction semantics
+- Stepper: previous, next and reset must change one shared active step; code highlight, phase, variables and output all derive from that step.
+- Parameter lab: slider/input must recalculate the displayed value; do not imply unrelated code paths changed.
+- Branch buttons: send a concise follow-up message to the Codex conversation using the MCP Apps bridge.
+- Recall: send the learner's text to the conversation for model evaluation. Do not grade by keyword matching alone.
+- Progress: save only when explicitly requested or required by an established recurring learning workflow.
 
-## Examples
-Read `examples/inline-lessons.md` for representative code, CLI and architecture patterns. They are teaching examples, not mandatory templates. The old HTML demo, if present, is an optional reference artifact only and is never the default response mechanism.
+## Host and fallback
+The MCP App UI is linked to `render_lesson` using the MCP Apps resource metadata. Codex Desktop must have the local `vibe_learning` MCP server configured and enabled. If the tool call succeeds but no inline UI appears, diagnose the host version / MCP Apps rendering support rather than adding more Markdown or creating an HTML file. Keep all server-side tools useful without UI.
+
+## Quality gate
+Read `references/quality-control.md` before complex lessons. Check:
+- concept relationships and execution order are accurate;
+- code line numbers match the source;
+- variable snapshots and outputs are consistent;
+- simulation vs actual execution is explicit;
+- controls change real UI state;
+- branch/recall actions send real follow-up messages;
+- layout remains readable on narrow screens;
+- response is concise and not repetitive.

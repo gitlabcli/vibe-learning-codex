@@ -1,6 +1,9 @@
-# 可视化与交互
-- 图表达真实关系：概念层级、输入输出、执行路径、条件、状态、数据转换；不为装饰而作图。
-- 静态图用于整体认知，动态演示用于时间顺序、状态变化或参数依赖。两者有不同信息价值时才同时采用。
-- 用清晰的主干、正交连接、独立分支；小屏可阅读，代码横向滚动或合理换行。状态用文字加颜色，不仅靠颜色。
-- 原生控件可用时，前后步、重置、Tab、输入等必须改变真实展示状态，代码高亮和结果同步。不可用则按 native-interaction.md 降级。
-- 优先一个紧凑学习单元：作用→代码/图→关键字段→结果。不要重复同一解释或机械套用卡片。
+# Visual interaction design
+
+- Concept cards show the 2–6 most important entities and their real relationships.
+- Execution view pairs the exact code source with a highlighted 1-based line and one active trace step.
+- One active step drives title, explanation, phase, variable snapshot and emitted output.
+- Parameter labs use bounded numeric inputs and a documented calculation. Do not use `eval` or execute arbitrary source.
+- Branch controls send a real follow-up to the conversation; do not render decorative buttons.
+- Use responsive two-column layouts on wide screens and one column on narrow screens.
+- Prefer a compact lesson view with tabs for execution, key fields and output; avoid showing all detail at once.

@@ -1,8 +1,9 @@
-# 学习记录存储
+# Learning records
 
-- 默认不保存学习内容；仅在用户明确要求，或既定的持续学习流程明确要求记录进度时保存。
-- 学习数据目录与 Git 源码仓库分离，默认位于 `E:\agent\codex\vibe-learning`。
-- 保存前检查现有记录，避免重复创建；只记录主题、学习节点、已讲解/已练习/已掌握/待验证状态、复习重点和后续路线。
-- 不保存密码、令牌、私钥、生产凭据或与学习无关的个人数据。
-- 不把学习记录、会话记录、导出文件写入源码仓库。
-- 如果目录不可用，明确说明，不擅自切换到其他位置。
+- Default: do not persist a lesson or progress record unless the user explicitly asks or an established recurring learning workflow requires it.
+- Default data root: `E:\agent\codex\vibe-learning`; it is separate from the Git repository.
+- Use `get_learning_progress` to retrieve existing records when the user asks to continue/review saved learning progress.
+- Use `save_learning_progress` only after explicit user intent or an established recurring workflow. The UI's save button is an explicit action.
+- Save only topic, node, status (`explained`, `practiced`, `mastered`, `review`) and short learning notes.
+- Never save passwords, tokens, private keys, production credentials or unrelated personal data.
+- If the data directory is unavailable, say so; do not silently switch paths.

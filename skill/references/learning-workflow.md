@@ -1,12 +1,13 @@
-# 自适应学习工作流
-| 类型 | 优先表达 |
-|---|---|
-| 概念/区别 | 简洁定义、关系图或对比表 |
-| 程序/算法 | 可运行示例、关键字段、执行轨迹、输出 |
-| CLI | 命令作用、参数、输出字段、判断、必要链路 |
-| 系统/网络 | 拓扑、请求或控制流、关键边界 |
-| 数据 | 输入→变换→输出、状态或参数实验 |
-| 系统学习 | 主干知识树、分支、可选复习 |
-| 复述 | 判断关系是否正确并纠偏 |
+# Adaptive learning workflow
 
-先整体后局部；简单问题不要强制测试。一般用一个主要例子；同一内容不同时用表格、卡片和总结重复三遍。复杂问题可以分层，但要先交付核心理解。每次跟进集中当前问题。
+| Learning type | Main presentation |
+|---|---|
+| Concept / comparison | Concept cards + relation diagram |
+| Code / algorithm | Code view + execution trace + variables + output |
+| CLI | Purpose + command + parameter fields + output parsing |
+| Architecture / network | Layered topology + request/control path |
+| Data / parameters | Input → transformation → output + parameter lab |
+| Long-term learning | Knowledge branches + optional progress record |
+| Recall | Learner explanation + model-led correction |
+
+Start with the mental model, then one coherent example. Use the MCP renderer when the lesson benefits from the interactive UI. Simple questions remain concise. Do not duplicate the same explanation in several formats.

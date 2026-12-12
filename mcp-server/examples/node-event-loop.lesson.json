@@ -1,0 +1,61 @@
+{
+  "title": "Node.js 事件循环：为什么 B 最后输出？",
+  "subtitle": "从同步执行、定时器登记到回调执行，追踪 count 的变化。",
+  "kind": "code",
+  "summary": "Node.js 先执行当前调用栈中的同步代码；setTimeout 只登记一个稍后可运行的回调。当前同步代码结束后，事件循环在满足调度条件时执行它。",
+  "concepts": [
+    { "name": "JavaScript 调用栈", "role": "当前同步代码按顺序执行的地方。", "relation": "先完成当前同步任务" },
+    { "name": "定时器登记", "role": "setTimeout 注册回调和延迟阈值，不会立即执行回调函数体。", "relation": "回调等待调度" },
+    { "name": "事件循环", "role": "在调用栈空闲且回调达到可执行条件时，安排回调继续运行。", "relation": "之后执行回调" },
+    { "name": "回调函数", "role": "定时器对应的函数体；执行时读取当时的 count。", "relation": "把 count 从 1 改为 11" }
+  ],
+  "code": {
+    "language": "javascript",
+    "purpose": "观察同步代码与 setTimeout 回调的执行顺序，以及共享变量 count 的变化。",
+    "source": "let count = 0;\n\nconsole.log(\"A\", count);\n\nsetTimeout(() => {\n  count += 10;\n  console.log(\"B\", count);\n}, 0);\n\ncount += 1;\nconsole.log(\"C\", count);",
+    "fields": [
+      { "token": "setTimeout(callback, 0)", "meaning": "登记定时器回调；0 是请求延迟，不代表立即执行或精确在 0ms 执行。" },
+      { "token": "() => { ... }", "meaning": "回调函数；登记时不执行函数体。" },
+      { "token": "count += 1", "meaning": "同步修改 count，回调执行前 count 已变为 1。" },
+      { "token": "count += 10", "meaning": "回调运行时读取并修改共享变量，得到 11。" }
+    ],
+    "expectedOutput": "A 0\nC 1\nB 11",
+    "outputNote": "这是根据代码执行机制推导的预期输出，不是本次实际运行结果。"
+  },
+  "flow": [
+    { "title": "初始化变量", "detail": "创建 count，初始值为 0。", "codeLine": 1, "variables": { "count": "0" }, "phase": "sync" },
+    { "title": "同步输出 A", "detail": "console.log 立即执行，读取 count = 0。", "codeLine": 3, "variables": { "count": "0" }, "output": "A 0", "phase": "sync" },
+    { "title": "登记定时器", "detail": "把回调登记为定时任务；此刻只登记，不执行回调函数体。", "codeLine": 5, "variables": { "count": "0", "timer": "已登记，等待调度" }, "phase": "queue" },
+    { "title": "继续执行同步代码", "detail": "当前调用栈继续向下执行，count 从 0 增加到 1。", "codeLine": 10, "variables": { "count": "1", "timer": "等待中" }, "phase": "sync" },
+    { "title": "同步输出 C", "detail": "同步代码先输出 C 1。当前调用栈随后结束。", "codeLine": 11, "variables": { "count": "1", "timer": "等待中" }, "output": "C 1", "phase": "sync" },
+    { "title": "执行定时器回调", "detail": "回调达到可执行条件后运行，读取当前 count = 1，并增加 10。", "codeLine": 6, "variables": { "count": "11", "timer": "回调执行中" }, "phase": "callback" },
+    { "title": "回调输出 B", "detail": "输出 B 11。至此示例中的同步代码和定时器回调均已完成。", "codeLine": 7, "variables": { "count": "11", "timer": "已执行" }, "output": "B 11", "phase": "result" }
+  ],
+  "parameterLab": {
+    "label": "setTimeout 请求延迟",
+    "description": "调整传给 setTimeout 的延迟参数。它影响回调最早可被调度的时间，不改变本例中同步输出先于定时器回调的关系。",
+    "initial": 0,
+    "min": 0,
+    "max": 1000,
+    "step": 10,
+    "unit": "ms",
+    "operation": "add",
+    "operand": 0,
+    "resultLabel": "请求延迟",
+    "resultUnit": "ms",
+    "interpretation": "实际回调时间还受运行时调度、事件循环负载和系统计时精度影响；不能把请求延迟当作精确执行时间。"
+  },
+  "branches": [
+    { "label": "比较 Promise 微任务", "prompt": "继续学习 Node.js：把 Promise.then 加入当前示例，逐步比较同步代码、微任务和 setTimeout 的执行顺序。" },
+    { "label": "理解事件循环阶段", "prompt": "继续学习 Node.js：解释事件循环的主要阶段，以及定时器、I/O 回调和 setImmediate 的关系。" },
+    { "label": "写一个 HTTP 服务", "prompt": "继续学习 Node.js：从 node:http 写一个最小 HTTP 服务，展示请求到响应的执行流程。" }
+  ],
+  "quiz": [
+    {
+      "question": "为什么输出顺序是 A、C、B？",
+      "choices": ["setTimeout 会立即执行", "同步代码先完成，定时器回调稍后执行", "count 是局部变量"],
+      "answerIndex": 1,
+      "explanation": "setTimeout 登记回调，不会打断当前同步调用栈；所以先输出 A 和 C，再运行定时器回调输出 B。"
+    }
+  ]
+}

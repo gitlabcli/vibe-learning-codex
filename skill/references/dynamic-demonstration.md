@@ -1,4 +1,12 @@
-# 动态演示契约
-先确定输入、初始状态、实际执行顺序、每步读取与写入、对应代码、输出、结束条件。单一当前步骤驱动所有视图；下一步、上一步、重置保持一致。参数变化须重新计算轨迹和输出；非法参数给出可理解提示。不能把预先编排的教学模拟当作真实程序执行。
+# Dynamic demonstration contract
 
-例如列表推导式按元素交错执行：取 x → 判断条件 → 条件为真才计算表达式并追加 → 取下一个 x。不得暗示 Python 先过滤整个列表再统一转换。可以用两阶段概念图，但须明确它只是逻辑分解。对话式步进需保留输入、步骤编号、当前变量、累计结果；用户说下一步就推进一个有意义的状态，重置恢复初始输入；不要重新讲整节。提供完整概览和预期输出，即使用户不继续也能理解。
+A trace is an ordered, model-authored teaching simulation. It is not a debugger or code execution engine.
+
+For each step, define:
+1. The exact source line (1-based).
+2. The operation that happens.
+3. Variables/state after the operation.
+4. Any output emitted at that point.
+5. The next eligible operation.
+
+The UI uses one active step to update the code highlight, explanation, variables, phase and output. Previous, next and reset must be functional. Parameter changes must recalculate the displayed result. Never use `eval`, run arbitrary code, or claim the trace is live execution.

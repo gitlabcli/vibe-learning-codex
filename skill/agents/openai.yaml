@@ -1,6 +1,6 @@
 interface:
   display_name: "Vibe Learning"
-  short_description: "对话式图文学习、执行演示与代码命令解析"
-  default_prompt: "$vibe-learning 采用简洁图文与执行演示讲解当前知识。"
+  short_description: "Codex 对话内卡片式学习、代码执行轨迹与交互实验"
+  default_prompt: "$vibe-learning 使用交互式学习界面讲解当前知识；简单问题保持简洁。"
 policy:
   allow_implicit_invocation: false

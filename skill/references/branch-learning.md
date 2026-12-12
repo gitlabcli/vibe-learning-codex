@@ -1,2 +1,3 @@
-# 树状学习
-保留父主题、已讲解内容、当前分支与待探索节点。仅提供有价值的下一层入口（通常 1–3 个）。宿主支持真实点击发送时使用原生入口；否则明确可回复分支名称。返回主干时只补必要上下文，不重复整个课程。相关分支承接当前学习模式；无关任务退出。
+# Branch learning
+
+Provide 1–3 useful next branches. The MCP App branch buttons send a real follow-up message to the Codex conversation. Preserve the parent topic and current understanding. Returning to the main topic should add only missing context, not repeat the whole lesson. If the host bridge is unavailable, tell the learner the branch name to type.

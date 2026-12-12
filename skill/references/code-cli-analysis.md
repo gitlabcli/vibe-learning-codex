@@ -1,14 +1,15 @@
-# 代码与命令解析
+# Code and CLI analysis
 
-## 代码
-- 先说明代码整体作用，再给出可复制、尽量独立的示例。
-- 按实际执行顺序解释关键语句、变量、函数、参数和数据结构；不逐字解释无关语法。
-- 对循环、条件、函数调用、状态更新和数据转换，展示有代表性的执行步骤及变量变化。
-- 标明输出是实际运行结果、根据代码推导的预期结果，还是教学模拟；不得伪称已执行。
-- 解释输出中影响理解的字段、单位和含义。
+## Code
+- State the overall purpose and give complete, copyable code when useful.
+- Explain meaningful variables, functions, parameters and syntax.
+- For loops, conditions, callbacks and state transitions, prepare a step-by-step trace with matching source line numbers and variable snapshots.
+- Explain output fields and distinguish actual output, derived expected output and teaching simulation.
+- Do not execute arbitrary source in the MCP renderer.
 
-## 命令行
-- 给出命令整体作用、可复制命令、关键参数和执行上下文。
-- 解释重要输出字段、单位、正常/异常判断；运维命令按需补充链路、权限、风险和验证方式。
-- 涉及破坏性操作、服务重启、数据删除或生产环境变更时，先说明影响并取得明确授权。
-- 不堆砌命令选项；只解释当前任务真正用到的参数。
+## CLI
+- State the command's overall purpose and execution context.
+- Explain only the key flags and arguments used.
+- Parse important output fields and units; give normal/abnormal interpretation.
+- Add network path, permissions, risk and verification when they materially affect safe operation.
+- Obtain explicit authorization before destructive or production-impacting actions.

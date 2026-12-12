@@ -1,9 +1,8 @@
-# 对话渲染能力分级
+# Codex Desktop UI and fallback
 
-A：当前宿主明确提供可在对话中运行的组件接口时，使用该接口呈现图、卡片、步骤按钮、参数控件或分支入口。仅使用真实可用的接口，不猜测接口名，不输出内部组件语法。
-
-B：宿主只支持富文本时，优先原生代码块、表格、简短对比、可读文本流程图。对程序运行给出状态快照与代码对应关系。需要动态体验时提供对话式下一步/上一步/重置，明确这是通过新一轮对话推进，不是本地按钮。不要把假按钮或 HTML 源码当成已渲染界面。
-
-C：只有用户明确要求文件、HTML、SVG 导出、学习记录时，才生成对应产物。禁止因 A 不可用而自动进入 C。
-
-无需每次宣布能力限制；仅在用户要求的交互确实无法实现时简短说明。不要生成无意义的图片、服务、脚手架、网页或额外依赖。
+1. When the `render_lesson` MCP tool is connected, use it for medium/complex learning tasks. It is linked to the MCP Apps resource `ui://vibe-learning/lesson.html`.
+2. The app's buttons, slider, quiz and branch actions are implemented in the UI itself. Branch and recall actions use the MCP Apps `ui/message` bridge; progress saving calls a server-side MCP tool.
+3. Do not rely on app-provided tools registered inside the iframe. Keep all model-callable actions as server-side MCP tools for host compatibility.
+4. If the MCP tool is missing, check Codex Desktop Settings → MCP servers and restart Codex after installation.
+5. If tool invocation succeeds but the UI is not rendered, use the text fallback and report the host limitation. Do not fabricate a widget or open an HTML file as a substitute for inline UI.
+6. The bundled local preview is for development/testing only. It is not the normal learning response.

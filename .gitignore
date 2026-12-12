@@ -1,17 +1,10 @@
-.env
-.env.*
-!.env.example
-.venv/
-venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.DS_Store
-Thumbs.db
-*.log
+# Local learning data and machine-specific configuration
+.vibe-learning/
+learning-data/
+*.local.json
+
+# Temporary files
 *.tmp
 *.bak
-.idea/
-.vscode/
+.DS_Store
+Thumbs.db

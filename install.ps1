@@ -6,72 +6,41 @@ param(
 
 $ErrorActionPreference = "Stop"
 $SourceSkill = Join-Path $PSScriptRoot "skill"
+$SourceManifest = Join-Path $SourceSkill "SKILL.md"
 
-if (-not (Test-Path (Join-Path $SourceSkill "SKILL.md"))) {
-    throw "Skill source not found: $SourceSkill"
+if (-not (Test-Path -LiteralPath $SourceManifest -PathType Leaf)) {
+    throw "Skill source not found: $SourceManifest"
 }
 
-# Back up an existing Skill before updating it.
+# Replace the installed Skill in place. No backup is created.
 $SkillParent = Split-Path -Parent $SkillTarget
 New-Item -ItemType Directory -Path $SkillParent -Force | Out-Null
 
-if (Test-Path $SkillTarget) {
-    $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-    $backupPath = "$SkillTarget.backup-$stamp"
-    Copy-Item -LiteralPath $SkillTarget -Destination $backupPath -Recurse
-    Write-Host "Existing Skill backed up to: $backupPath" -ForegroundColor Yellow
+if (Test-Path -LiteralPath $SkillTarget) {
+    Remove-Item -LiteralPath $SkillTarget -Recurse -Force
 }
-
 New-Item -ItemType Directory -Path $SkillTarget -Force | Out-Null
 Copy-Item -Path (Join-Path $SourceSkill "*") -Destination $SkillTarget -Recurse -Force
 
-# Create the learning-data directory separately from the Skill installation.
-$folders = @(
-    "config",
-    "learning",
-    "knowledge-maps",
-    "progress",
-    "sessions",
-    "assets",
-    "exports"
-)
-
+# Create the separate learning-data folders without deleting existing learning data.
+$folders = @("config", "learning", "knowledge-maps", "progress", "sessions", "assets", "exports")
 foreach ($folder in $folders) {
     New-Item -ItemType Directory -Path (Join-Path $DataRoot $folder) -Force | Out-Null
 }
 
-# Write the resolved local paths into the installed Skill configuration.
+# Set machine-local paths in the installed Skill configuration.
 $configPath = Join-Path $SkillTarget "config\storage.json"
-if (Test-Path $configPath) {
+if (Test-Path -LiteralPath $configPath -PathType Leaf) {
     $config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
     $config.storage_root = $DataRoot
     $config.skill_install_path = $SkillTarget
     $config | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $configPath -Encoding UTF8
 }
 
-# Create a small README in the user's data directory without overwriting one.
-$dataReadme = Join-Path $DataRoot "README.md"
-if (-not (Test-Path $dataReadme)) {
-@"
-# Vibe Learning Data
-
-This directory stores personal learning records.
-
-- learning/: topic notes and lessons
-- knowledge-maps/: concept maps and knowledge trees
-- progress/: learning progress and review points
-- sessions/: session summaries
-- assets/: learning assets
-- exports/: exported HTML and Markdown
-- config/: local storage configuration
-
-Skill installation: $SkillTarget
-Learning data: $DataRoot
-"@ | Set-Content -LiteralPath $dataReadme -Encoding UTF8
-}
-
 Write-Host ""
-Write-Host "Vibe Learning Skill installation completed." -ForegroundColor Green
-Write-Host "Skill: $SkillTarget"
+Write-Host "Vibe Learning Skill installed successfully." -ForegroundColor Green
+Write-Host "Skill source: $SourceSkill"
+Write-Host "Installed to: $SkillTarget"
 Write-Host "Learning data: $DataRoot"
-Write-Host "Open Codex and run /skills. Restart Codex if the Skill is not listed."
+Write-Host "Backup: disabled (existing installation is replaced in place)."
+Write-Host "Restart Codex, then run /skills or use `$vibe-learning <topic>."

@@ -1,16 +1,6 @@
 {
-  "schema_version": 1,
   "storage_root": "E:\\agent\\codex\\vibe-learning",
-  "skill_install_path": "%USERPROFILE%\\.agents\\skills\\vibe-learning",
-  "auto_save_every_chat": false,
-  "save_policy": "explicit_request_or_established_learning_workflow",
-  "directories": [
-    "config",
-    "learning",
-    "knowledge-maps",
-    "progress",
-    "sessions",
-    "assets",
-    "exports"
-  ]
+  "skill_install_path": "",
+  "save_policy": "explicit_or_established_recurring_workflow",
+  "git_excluded": true
 }

@@ -1,0 +1,626 @@
+[
+  {
+    "schemaVersion": 2,
+    "lessonId": "loop",
+    "title": "Python · for 循环",
+    "kind": "code",
+    "summary": "每轮只取一个数，累加结果会带入下一轮。",
+    "activities": [
+      {
+        "id": "loop",
+        "goal": "trace",
+        "objective": "跟踪累加器的变化",
+        "data": {
+          "type": "trace",
+          "language": "python",
+          "source": "total = 0\nfor n in [2, 3]:\n    total += n\nprint(total)",
+          "steps": [
+            {
+              "anchor": "total = 0",
+              "title": "初始化",
+              "detail": "创建累加器。",
+              "variables": {
+                "total": "0"
+              }
+            },
+            {
+              "anchor": "for n",
+              "title": "取出第一项",
+              "detail": "将 2 绑定给 n。",
+              "variables": {
+                "total": "0",
+                "n": "2"
+              }
+            },
+            {
+              "anchor": "total += n",
+              "title": "累加 2",
+              "detail": "读取 total 和 n，再把和写回 total。",
+              "variables": {
+                "total": "2",
+                "n": "2"
+              },
+              "change": {
+                "name": "total",
+                "before": 0,
+                "add": 2
+              }
+            },
+            {
+              "anchor": "for n",
+              "title": "取出第二项",
+              "detail": "迭代器给出 3，保留上一轮的 total。",
+              "variables": {
+                "total": "2",
+                "n": "3"
+              }
+            },
+            {
+              "anchor": "total += n",
+              "title": "累加 3",
+              "detail": "把 3 加到已有的 2 上。",
+              "variables": {
+                "total": "5",
+                "n": "3"
+              },
+              "change": {
+                "name": "total",
+                "before": 2,
+                "add": 3
+              }
+            },
+            {
+              "anchor": "for n",
+              "title": "循环结束",
+              "detail": "迭代器已耗尽，跳过循环体。n 保留最后一次绑定的值。",
+              "variables": {
+                "total": "5",
+                "n": "3"
+              }
+            },
+            {
+              "anchor": "print(total)",
+              "title": "打印一次",
+              "detail": "print 没有缩进，循环结束后才执行。",
+              "variables": {
+                "total": "5",
+                "n": "3"
+              },
+              "output": "5"
+            }
+          ],
+          "expectedOutput": "5",
+          "fields": [
+            {
+              "token": "total += n",
+              "meaning": "对整数求和后重新绑定 total。",
+              "effect": "如果改成 total = n，最后只会得到 3。"
+            }
+          ]
+        },
+        "check": {
+          "question": "把 print(total) 缩进循环体并放在加法后，会输出什么？",
+          "choices": [
+            {
+              "label": "只输出 5",
+              "feedback": "这对应原代码。缩进后每一轮都会打印。"
+            },
+            {
+              "label": "先输出 2，再输出 5",
+              "feedback": "第一次累加为 2，第二次保留 2 再加 3。"
+            }
+          ],
+          "answer": 1
+        }
+      },
+      {
+        "id": "predict",
+        "goal": "explain",
+        "objective": "用新输入检验理解",
+        "data": {
+          "type": "text",
+          "body": "把 [2, 3] 改为 []。循环体不会运行，total 仍是初始值 0。循环外的 print 仍然执行一次。"
+        },
+        "requires": [
+          "loop"
+        ]
+      }
+    ],
+    "recall": "为什么循环外的 print 只执行一次？"
+  },
+  {
+    "schemaVersion": 2,
+    "lessonId": "state",
+    "title": "LangGraph · State 流转",
+    "kind": "architecture",
+    "summary": "对照两个输入，观察条件边如何影响下一步。",
+    "activities": [
+      {
+        "id": "state",
+        "goal": "trace",
+        "objective": "按置信度选择处理路径",
+        "data": {
+          "type": "graph",
+          "nodes": [
+            {
+              "name": "输入",
+              "role": "State",
+              "detail": "收到请求，准备评分。"
+            },
+            {
+              "name": "评分",
+              "role": "条件边",
+              "detail": "达到 0.8 时直接答复，否则进入复核。"
+            },
+            {
+              "name": "复核",
+              "role": "人工确认",
+              "detail": "补充检查后交给答复节点。"
+            },
+            {
+              "name": "答复",
+              "role": "END",
+              "detail": "读取已更新的状态。"
+            }
+          ],
+          "paths": [
+            {
+              "label": "直接答复",
+              "visits": [
+                {
+                  "node": 0
+                },
+                {
+                  "node": 1,
+                  "via": "计算分数",
+                  "state": {
+                    "score": "0.9"
+                  }
+                },
+                {
+                  "node": 3,
+                  "via": "≥ 0.8",
+                  "state": {
+                    "score": "0.9",
+                    "review": "跳过"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "需要复核",
+              "visits": [
+                {
+                  "node": 0
+                },
+                {
+                  "node": 1,
+                  "via": "计算分数",
+                  "state": {
+                    "score": "0.6"
+                  }
+                },
+                {
+                  "node": 2,
+                  "via": "< 0.8",
+                  "state": {
+                    "score": "0.6",
+                    "review": "等待确认"
+                  }
+                },
+                {
+                  "node": 3,
+                  "via": "确认通过",
+                  "state": {
+                    "score": "0.6",
+                    "review": "完成"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "schemaVersion": 2,
+    "lessonId": "gpu",
+    "title": "GPU · 存储层次",
+    "kind": "architecture",
+    "summary": "以采用 SM 的 GPU 为例，按数据返回方向查看缓存层次。",
+    "activities": [
+      {
+        "id": "gpu",
+        "goal": "explain",
+        "objective": "从显存追踪一次未命中的读取",
+        "data": {
+          "type": "graph",
+          "nodes": [
+            {
+              "name": "显存",
+              "role": "设备存储",
+              "detail": "假设请求的数据未命中缓存，数据从显存返回。"
+            },
+            {
+              "name": "L2 缓存",
+              "role": "多个计算单元共享",
+              "detail": "接收并缓存从显存取回的数据。"
+            },
+            {
+              "name": "SM 内的 L1",
+              "role": "局部缓存",
+              "detail": "这里取一条允许 L1 缓存的读取路径。"
+            },
+            {
+              "name": "寄存器",
+              "role": "线程可用的值",
+              "detail": "加载完成后，指令可以使用返回值。"
+            }
+          ],
+          "paths": [
+            {
+              "label": "数据返回",
+              "visits": [
+                {
+                  "node": 0
+                },
+                {
+                  "node": 1,
+                  "via": "内存控制器"
+                },
+                {
+                  "node": 2,
+                  "via": "片上互连"
+                },
+                {
+                  "node": 3,
+                  "via": "加载单元"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "schemaVersion": 2,
+    "lessonId": "http",
+    "title": "HTTP · 请求链路",
+    "kind": "network",
+    "summary": "箭头表示应用层数据方向，响应头和响应体属于同一个响应。",
+    "activities": [
+      {
+        "id": "http",
+        "goal": "trace",
+        "objective": "跟随一次 HTTPS 请求和响应",
+        "data": {
+          "type": "exchange",
+          "left": "浏览器",
+          "right": "源站 :443",
+          "messages": [
+            {
+              "from": "left",
+              "label": "GET /items",
+              "detail": "已建立 TLS 连接。客户端通过 HTTPS 请求资源。"
+            },
+            {
+              "from": "right",
+              "label": "200 OK",
+              "detail": "服务端返回状态和响应头，Content-Type 为 application/json。"
+            },
+            {
+              "from": "right",
+              "label": "响应体",
+              "detail": "同一个响应继续传输 JSON 数据 [1,2]。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "schemaVersion": 2,
+    "lessonId": "plot",
+    "title": "函数 · y = ax² − 2",
+    "kind": "math",
+    "summary": "顶点固定在 (0, −2)。当 a 为 0 时，曲线变成水平线。",
+    "activities": [
+      {
+        "id": "plot",
+        "goal": "experiment",
+        "objective": "改变二次项系数，观察开口与标记点",
+        "data": {
+          "type": "plot",
+          "power": 2,
+          "a": 1,
+          "b": -2
+        }
+      }
+    ]
+  },
+  {
+    "schemaVersion": 2,
+    "lessonId": "cli",
+    "title": "Linux · wc 命令",
+    "kind": "cli",
+    "summary": "以英文环境中的 GNU wc 为例。",
+    "activities": [
+      {
+        "id": "cli",
+        "goal": "inspect",
+        "objective": "比较文件存在和缺失时的输出",
+        "data": {
+          "type": "terminal",
+          "cases": [
+            {
+              "label": "文件存在",
+              "command": "wc -l notes.txt",
+              "output": "3 notes.txt",
+              "explain": "假设文件含三个换行符，退出状态为 0。",
+              "fields": [
+                {
+                  "token": "-l",
+                  "meaning": "统计换行符个数。末行没有换行时不会计入。"
+                }
+              ]
+            },
+            {
+              "label": "文件缺失",
+              "command": "wc -l missing.txt",
+              "output": "wc: missing.txt: No such file or directory",
+              "abnormal": true,
+              "explain": "路径不存在。先确认当前目录和文件名。",
+              "fields": [
+                {
+                  "token": "missing.txt",
+                  "meaning": "相对路径，从当前工作目录查找。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "schemaVersion": 2,
+    "lessonId": "types",
+    "title": "TypeScript · 泛型推导",
+    "kind": "code",
+    "summary": "function keep<T extends { length: number }>(x: T): T { return x }",
+    "activities": [
+      {
+        "id": "types",
+        "goal": "inspect",
+        "objective": "观察类型参数如何保留额外属性",
+        "data": {
+          "type": "graph",
+          "nodes": [
+            {
+              "name": "实参",
+              "role": "{ length: 2, tag: \"ok\" }",
+              "detail": "对象字面量传给函数 keep。"
+            },
+            {
+              "name": "约束",
+              "role": "T extends { length: number }",
+              "detail": "约束要求具有数值类型的 length。"
+            },
+            {
+              "name": "推断结果",
+              "role": "{ length: number, tag: string }",
+              "detail": "返回类型是 T，所以仍然可以访问 tag。"
+            }
+          ],
+          "paths": [
+            {
+              "label": "泛型函数",
+              "visits": [
+                {
+                  "node": 0
+                },
+                {
+                  "node": 1,
+                  "via": "推断并检查"
+                },
+                {
+                  "node": 2,
+                  "via": "返回 T"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "schemaVersion": 2,
+    "lessonId": "clean",
+    "title": "JSON · 数据清洗",
+    "kind": "algorithm",
+    "summary": "先统一格式，再去掉空值和重复项。",
+    "activities": [
+      {
+        "id": "clean",
+        "goal": "trace",
+        "objective": "逐步清洗字符串数组",
+        "data": {
+          "type": "pipeline",
+          "rows": [
+            " Alice ",
+            "ALICE",
+            "  ",
+            "Bob"
+          ],
+          "rules": [
+            "trim",
+            "lowercase",
+            "nonempty",
+            "unique"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "schemaVersion": 2,
+    "lessonId": "compare",
+    "title": "推送方案选择",
+    "kind": "comparison",
+    "summary": "从消息流向判断客户端需要哪种能力。",
+    "activities": [
+      {
+        "id": "compare",
+        "goal": "compare",
+        "objective": "按通信方向选择机制",
+        "data": {
+          "type": "matrix",
+          "columns": [
+            "SSE",
+            "WebSocket"
+          ],
+          "rows": [
+            {
+              "label": "业务消息",
+              "values": [
+                "服务端推送",
+                "双向传递"
+              ]
+            },
+            {
+              "label": "浏览器接口",
+              "values": [
+                "EventSource",
+                "WebSocket"
+              ]
+            }
+          ],
+          "scenarios": [
+            {
+              "label": "单向通知",
+              "column": 0,
+              "why": "只需持续接收服务端通知。"
+            },
+            {
+              "label": "双向协作",
+              "column": 1,
+              "why": "双方都要在现有连接上持续发送消息。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "title": "SSE · 一次写入等于一条事件吗？",
+    "summary": "看一条消息如何从 Node.js 的响应流进入浏览器的事件处理函数。",
+    "kind": "network",
+    "lessonId": "sse-boundary",
+    "schemaVersion": 2,
+    "activities": [
+      {
+        "id": "wire",
+        "goal": "trace",
+        "objective": "辨认事件结束的空行",
+        "data": {
+          "type": "exchange",
+          "left": "浏览器",
+          "right": "Node.js :3000",
+          "messages": [
+            {
+              "from": "left",
+              "label": "GET /events",
+              "detail": "EventSource 发出 HTTP 请求。"
+            },
+            {
+              "from": "right",
+              "label": "200 · text/event-stream",
+              "detail": "响应保持开放。"
+            },
+            {
+              "from": "right",
+              "label": "data: A\n",
+              "detail": "读到第一个换行，结束当前字段。还没有空行。"
+            },
+            {
+              "from": "right",
+              "label": "data: B\n\n",
+              "detail": "空行结束事件，浏览器以换行拼接两行数据并派发一次。"
+            }
+          ]
+        }
+      },
+      {
+        "id": "parse",
+        "goal": "trace",
+        "requires": [
+          "wire"
+        ],
+        "objective": "区分写入和消息派发",
+        "data": {
+          "type": "trace",
+          "language": "javascript",
+          "source": "// 浏览器，假设已经订阅\nes.onmessage = e => {\n  console.log(JSON.stringify(e.data));\n};\n\n// Node.js，响应头已经发送\nres.write('data: A\\n');\nres.write('data: B\\n\\n');",
+          "steps": [
+            {
+              "anchor": "es.onmessage",
+              "actor": "浏览器",
+              "title": "注册监听器",
+              "detail": "回调将在收到完整事件后执行。",
+              "variables": {
+                "收到": "0"
+              }
+            },
+            {
+              "anchor": "res.write('data: A",
+              "actor": "Node.js",
+              "title": "写入第一行",
+              "detail": "只发送一个换行，结束字段行。",
+              "variables": {
+                "写入次数": "1"
+              }
+            },
+            {
+              "anchor": "res.write('data: B",
+              "actor": "Node.js",
+              "title": "写入第二行和空行",
+              "detail": "两个换行结束这一条消息。网络传输可以拆分或合并写入。",
+              "variables": {
+                "写入次数": "2"
+              }
+            },
+            {
+              "anchor": "console.log",
+              "actor": "浏览器",
+              "title": "收到一条消息",
+              "detail": "浏览器解析到空行后调用处理函数。JSON.stringify 让实际换行显示为转义序列。",
+              "variables": {
+                "收到": "1"
+              },
+              "output": "\"A\\nB\""
+            }
+          ],
+          "expectedOutput": "\"A\\nB\""
+        },
+        "check": {
+          "question": "若将第一行末尾也改成两个换行，会触发几次回调？",
+          "choices": [
+            {
+              "label": "一次",
+              "feedback": "每个非空 data 块后的空行都会触发一次派发。现在有两个这样的块。"
+            },
+            {
+              "label": "两次",
+              "feedback": "A 和 B 现在分别拥有结束空行，各自构成一条消息。"
+            }
+          ],
+          "answer": 1
+        }
+      }
+    ],
+    "recall": "请结合 data 行和空行解释为什么不能按 write 次数统计 SSE 事件。"
+  }
+]

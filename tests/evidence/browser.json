@@ -1,0 +1,148 @@
+{
+  "browser": "158.0.8127.88",
+  "results": [
+    {
+      "id": "loop",
+      "layout": "code",
+      "loadMs": 47,
+      "widths": [
+        1280,
+        1024,
+        768,
+        844,
+        430,
+        390,
+        360
+      ],
+      "shift": 0
+    },
+    {
+      "id": "state",
+      "layout": "machine",
+      "loadMs": 37,
+      "widths": [
+        1280,
+        1024,
+        768,
+        844,
+        430,
+        390,
+        360
+      ]
+    },
+    {
+      "id": "gpu",
+      "layout": "inspect",
+      "loadMs": 23,
+      "widths": [
+        1280,
+        1024,
+        768,
+        844,
+        430,
+        390,
+        360
+      ]
+    },
+    {
+      "id": "http",
+      "layout": "timeline",
+      "loadMs": 41,
+      "widths": [
+        1280,
+        1024,
+        768,
+        844,
+        430,
+        390,
+        360
+      ]
+    },
+    {
+      "id": "plot",
+      "layout": "plot",
+      "loadMs": 20,
+      "widths": [
+        1280,
+        1024,
+        768,
+        844,
+        430,
+        390,
+        360
+      ]
+    },
+    {
+      "id": "cli",
+      "layout": "terminal",
+      "loadMs": 13,
+      "widths": [
+        1280,
+        1024,
+        768,
+        844,
+        430,
+        390,
+        360
+      ]
+    },
+    {
+      "id": "types",
+      "layout": "inspect",
+      "loadMs": 15,
+      "widths": [
+        1280,
+        1024,
+        768,
+        844,
+        430,
+        390,
+        360
+      ]
+    },
+    {
+      "id": "clean",
+      "layout": "pipeline",
+      "loadMs": 22,
+      "widths": [
+        1280,
+        1024,
+        768,
+        844,
+        430,
+        390,
+        360
+      ]
+    },
+    {
+      "id": "compare",
+      "layout": "matrix",
+      "loadMs": 26,
+      "widths": [
+        1280,
+        1024,
+        768,
+        844,
+        430,
+        390,
+        360
+      ]
+    },
+    {
+      "id": "sse-boundary",
+      "layout": "timeline",
+      "loadMs": 19,
+      "widths": [
+        1280,
+        1024,
+        768,
+        844,
+        430,
+        390,
+        360
+      ]
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

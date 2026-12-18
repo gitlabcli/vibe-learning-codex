@@ -1,7 +1,7 @@
 # Codex Desktop 验收标准
 
 ## 安装与连接
-- [ ] `install.ps1` 检查 Node.js 22.6+，构建 MCP Server 和单文件 UI。
+- [ ] `install.ps1` 检查 Node.js 22.12+，构建 MCP Server 和单文件 UI。
 - [ ] 正式 Skill 安装到 `%USERPROFILE%\.agents\skills\vibe-learning`，不创建备份。
 - [ ] `%USERPROFILE%\.codex\config.toml` 中存在 `mcp_servers.vibe_learning`。
 - [ ] Codex Desktop 重启后 Settings → MCP servers 中能看到并启用 `vibe_learning`。
@@ -11,7 +11,7 @@
 - [ ] MCP Apps UI 在对话中内嵌显示概念卡片、代码区、执行轨迹和变量状态。
 - [ ] 上一步、下一步、重置会同步改变当前代码行、解释、变量和输出。
 - [ ] 参数滑块实时更新实验值和说明。
-- [ ] 分支按钮向当前对话发送真实后续问题。
+- [ ] 本地切换分支，主动点击深入学习时才向对话发送问题。
 - [ ] 选择题展示即时反馈与原因。
 - [ ] 复述提交给模型进行因果理解检查。
 - [ ] 进度仅在用户主动操作时写入独立学习数据目录。
